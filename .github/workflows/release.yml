@@ -48,9 +48,7 @@ jobs:
           persist-credentials: false
 
       - name: Install the pinned tools
-        uses: ./.github/actions/install-tools
-        with:
-          tools: zig
+        run: tools/install.sh zig
 
       - name: Build the files of the release
         run: tools/package.sh release
@@ -95,7 +93,6 @@ jobs:
           if [[ $TAG == v0.* ]]; then
             kind=(--prerelease)
           fi
-          gh release create "$TAG" --draft --verify-tag --title "$TAG" "${kind[@]}" \
+          gh release create "$TAG" --verify-tag --title "$TAG" "${kind[@]}" \
             --notes "Built and attested by the release workflow from the tagged commit." \
             release/*
-          gh release edit "$TAG" --draft=false

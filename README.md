@@ -18,7 +18,8 @@ the workflow that built it:
 
 ```sh
 gh attestation verify static-elf-loader-linux-arm64 --repo nikitakarpei/static-elf-loader \
-  --signer-workflow nikitakarpei/static-elf-loader/.github/workflows/release.yml
+  --signer-workflow nikitakarpei/static-elf-loader/.github/workflows/release.yml \
+  --source-ref refs/tags/<version>
 ```
 
 ## Promise

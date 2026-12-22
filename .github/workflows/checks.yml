@@ -19,9 +19,7 @@ jobs:
           persist-credentials: false
 
       - name: Install the pinned tools
-        uses: ./.github/actions/install-tools
-        with:
-          tools: zig
+        run: tools/install.sh zig
 
       - name: Check that two builds give the same files
         run: checks/reproducible.sh
@@ -42,9 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Install the pinned tools
-        uses: ./.github/actions/install-tools
-        with:
-          tools: cbmc
+        run: tools/install.sh cbmc
 
       - name: Run the check
         env:
@@ -72,9 +68,7 @@ jobs:
           sudo apt-get install --yes --no-install-recommends qemu-system-x86 qemu-system-arm
 
       - name: Install the pinned tools
-        uses: ./.github/actions/install-tools
-        with:
-          tools: zig kernels
+        run: tools/install.sh zig kernels
 
       - name: Run the tests
         env:
