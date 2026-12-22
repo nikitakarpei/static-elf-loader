@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -48,7 +48,7 @@
+@@ -50,7 +50,7 @@
      bool is_fixed_address_program = header->e_type == ET_EXEC;
      bool is_for_this_processor = header->e_machine == PROCESSOR_ELF_MACHINE;
      bool segment_table_fits =

@@ -1,6 +1,8 @@
 /*
  * A program file in the Linux ELF format: what the loader reads from it, and
  * how its parts reach the addresses the program was built for.
+ *
+ * A function whose name begins with must or require does it, or exits.
  */
 #pragma once
 
@@ -186,7 +188,7 @@ static void place_segment(const struct program *program, const Elf64_Phdr *segme
     must_map_empty_pages(pages);
     must_copy_segment(program, segment);
     if (holds_instructions(segment)) {
-        forget_old_instructions(pages.start, pages.length);
+        make_processor_reread(pages.start, pages.length);
     }
     must_set_permissions(pages, segment);
 }

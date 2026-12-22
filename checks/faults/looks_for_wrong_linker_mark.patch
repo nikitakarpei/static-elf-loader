@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -58,7 +58,7 @@
+@@ -60,7 +60,7 @@
  
  static bool holds_instructions(const Elf64_Phdr *segment) { return segment->p_flags & PF_X; }
  

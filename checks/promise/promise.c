@@ -20,6 +20,9 @@
  * CBMC looks for a file that breaks points 1 and 2. It does not see the jump
  * into the program, or point 3. Both need starts of real programs.
  *
+ * The statements below are about a program that was started. If the loader exits,
+ * there is no such program, and CBMC drops the case.
+ *
  * CBMC chooses the file, the stack, one byte of memory, one segment and one fact.
  * It tries every possible choice, so what holds for the chosen one holds for all.
  *
@@ -58,13 +61,17 @@ void promise_file_is_startable(const Elf64_Ehdr *header) {
 
 void promise_segment_is_permitted(Elf64_Phdr segment) {
     promise(segment.p_type != PT_INTERP, "the program needs no dynamic linker");
-    promise(segment.p_type != PT_GNU_STACK || !(segment.p_flags & PF_X),
+    promise(!(segment.p_type == PT_GNU_STACK && should_be_executable(segment)),
             "the program needs no executable stack");
     if (segment.p_type == PT_LOAD) {
-        promise(!(segment.p_flags & PF_W) || !(segment.p_flags & PF_X),
+        promise(!(should_be_writable(segment) && should_be_executable(segment)),
                 "no segment is both writable and executable");
     }
 }
+
+bool should_be_writable(Elf64_Phdr segment) { return segment.p_flags & PF_W; }
+
+bool should_be_executable(Elf64_Phdr segment) { return segment.p_flags & PF_X; }
 
 void promise_program_starts_at_its_entry(const struct started_program *program,
                                          const Elf64_Ehdr *header,
@@ -120,16 +127,24 @@ void promise_contents_match_segment(struct watched_byte byte, Elf64_Phdr segment
 }
 
 void promise_permissions_match_segment(struct watched_byte byte, Elf64_Phdr segment) {
-    promise(!(byte.permissions & PROT_READ) == !(segment.p_flags & PF_R),
+    promise(is_readable(byte) == should_be_readable(segment),
             "memory is readable only if the file says so");
-    promise(!(byte.permissions & PROT_WRITE) == !(segment.p_flags & PF_W),
+    promise(is_writable(byte) == should_be_writable(segment),
             "memory is writable only if the file says so");
-    promise(!(byte.permissions & PROT_EXEC) == !(segment.p_flags & PF_X),
+    promise(is_executable(byte) == should_be_executable(segment),
             "memory is executable only if the file says so");
-    if (segment.p_flags & PF_X) {
+    if (should_be_executable(segment)) {
         promise(!byte.processor_is_outdated, "the processor sees new instructions");
     }
 }
+
+bool is_readable(struct watched_byte byte) { return byte.permissions & PROT_READ; }
+
+bool is_writable(struct watched_byte byte) { return byte.permissions & PROT_WRITE; }
+
+bool is_executable(struct watched_byte byte) { return byte.permissions & PROT_EXEC; }
+
+bool should_be_readable(Elf64_Phdr segment) { return segment.p_flags & PF_R; }
 
 void promise_program_gets_arguments_and_environment_of_loader(
         const struct starting_stack *stack, const struct starting_stack *stack_from_linux) {

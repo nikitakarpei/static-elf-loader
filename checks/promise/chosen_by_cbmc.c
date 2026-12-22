@@ -22,7 +22,7 @@ struct starting_stack stack_chosen_by_cbmc(void) {
 }
 
 struct watched_byte untouched_byte_chosen_by_cbmc(void) {
-    bool belongs_to_loader = outcome_chosen_by_cbmc();
+    bool belongs_to_loader = yes_or_no_chosen_by_cbmc();
     return (struct watched_byte){
         .address = address_chosen_by_cbmc(),
         .belongs_to_loader = belongs_to_loader,
@@ -43,9 +43,9 @@ size_t fact_number_chosen_by_cbmc(void) {
     return number;
 }
 
-bool outcome_chosen_by_cbmc(void) {
-    bool outcome;
-    return outcome;
+bool yes_or_no_chosen_by_cbmc(void) {
+    bool answer;
+    return answer;
 }
 
 uintptr_t address_chosen_by_cbmc(void) {

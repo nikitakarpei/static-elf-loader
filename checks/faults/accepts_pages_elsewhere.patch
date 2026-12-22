@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -129,7 +129,7 @@
+@@ -131,7 +131,7 @@
  static void must_map_empty_pages(struct page_range pages) {
      void *mapped_start = mmap(pages.start, pages.length, PROT_READ | PROT_WRITE,
                                exact_empty_mapping_flags(), -1, 0);

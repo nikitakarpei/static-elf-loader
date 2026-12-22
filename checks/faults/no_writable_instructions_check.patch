@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -175,7 +175,7 @@
+@@ -177,7 +177,7 @@
      if (runs_past_last_address(segment)) {
          _exit(PROGRAM_REFUSED);
      }

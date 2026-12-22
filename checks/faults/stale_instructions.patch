@@ -1,10 +1,10 @@
 --- program.h
 +++ program.h
-@@ -186,7 +186,7 @@
+@@ -188,7 +188,7 @@
      must_map_empty_pages(pages);
      must_copy_segment(program, segment);
      if (holds_instructions(segment)) {
--        forget_old_instructions(pages.start, pages.length);
+-        make_processor_reread(pages.start, pages.length);
 +        ;
      }
      must_set_permissions(pages, segment);

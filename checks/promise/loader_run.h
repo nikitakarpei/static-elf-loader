@@ -33,8 +33,8 @@ struct started_program {
 };
 
 /*
- * Returns only if the loader starts the program. If the loader exits, nothing
- * was started, and CBMC drops the case. The loader changes the stack in place.
+ * Returns only if the loader starts the program. The loader changes the stack
+ * in place.
  */
 struct started_program start_with_loader(const struct program_file *file,
                                          struct starting_stack *stack, struct watched_byte byte);

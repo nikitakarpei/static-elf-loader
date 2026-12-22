@@ -1,8 +1,8 @@
 --- program.h
 +++ program.h
-@@ -188,7 +188,9 @@
+@@ -190,7 +190,9 @@
      if (holds_instructions(segment)) {
-         forget_old_instructions(pages.start, pages.length);
+         make_processor_reread(pages.start, pages.length);
      }
 -    must_set_permissions(pages, segment);
 +    if (!is_writable(segment)) {

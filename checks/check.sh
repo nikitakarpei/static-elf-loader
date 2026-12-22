@@ -1,7 +1,7 @@
 #!/bin/bash
 # check.sh <check> [amd64 | arm64]    without a processor: both, one after the other
 #
-# general    CBMC's own checks
+# general    memory errors and overflows, which CBMC finds without rules of ours
 # promise    every statement of the promise
 # faults     every fault in the C code must be caught
 # tests      starts real files on Android's kernel in QEMU

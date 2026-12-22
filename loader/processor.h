@@ -1,7 +1,7 @@
 /*
- * Everything that depends on the processor. C cannot say two things: forget the
- * instructions you remember from this memory, and continue as another program
- * on its stack. They are said here, to the processor, and nowhere else.
+ * Everything that depends on the processor. C cannot say two things: read the
+ * instructions in this memory again, and continue as another program on its
+ * stack. They are said here, to the processor, and nowhere else.
  */
 #pragma once
 
@@ -16,7 +16,7 @@
 #error "the loader does not know this processor"
 #endif
 
-static void forget_old_instructions(char *start, size_t length) {
+static void make_processor_reread(char *start, size_t length) {
     __builtin___clear_cache(start, start + length);
 }
 

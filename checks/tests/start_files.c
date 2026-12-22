@@ -12,7 +12,7 @@
 
 #define NOT_STARTED 99
 
-static void report_to_kernel_log(void) {
+static void send_output_to_kernel_log(void) {
     freopen("/dev/kmsg", "w", stdout);
     setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
 }
@@ -64,7 +64,7 @@ static bool all_tests_pass(void) {
 }
 
 int main(void) {
-    report_to_kernel_log();
+    send_output_to_kernel_log();
     if (all_tests_pass()) {
         printf("all tests passed\n");
     }

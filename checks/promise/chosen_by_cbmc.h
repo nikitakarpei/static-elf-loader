@@ -16,6 +16,6 @@ struct watched_byte untouched_byte_chosen_by_cbmc(void);
 Elf64_Phdr segment_chosen_by_cbmc_from(const struct program_file *file);
 size_t fact_number_chosen_by_cbmc(void);
 
-bool outcome_chosen_by_cbmc(void);
+bool yes_or_no_chosen_by_cbmc(void);
 uintptr_t address_chosen_by_cbmc(void);
 ssize_t failed_or_short_read_chosen_by_cbmc(size_t length);

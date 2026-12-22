@@ -15,6 +15,8 @@
 
 void promise_file_is_startable(const Elf64_Ehdr *header);
 void promise_segment_is_permitted(Elf64_Phdr segment);
+bool should_be_writable(Elf64_Phdr segment);
+bool should_be_executable(Elf64_Phdr segment);
 void promise_program_starts_at_its_entry(const struct started_program *program,
                                          const Elf64_Ehdr *header,
                                          const struct starting_stack *stack);
@@ -26,6 +28,10 @@ bool is_in_segment(struct watched_byte byte, Elf64_Phdr segment);
 void promise_memory_matches_segment(struct watched_byte byte, Elf64_Phdr segment);
 void promise_contents_match_segment(struct watched_byte byte, Elf64_Phdr segment);
 void promise_permissions_match_segment(struct watched_byte byte, Elf64_Phdr segment);
+bool is_readable(struct watched_byte byte);
+bool is_writable(struct watched_byte byte);
+bool is_executable(struct watched_byte byte);
+bool should_be_readable(Elf64_Phdr segment);
 void promise_program_gets_arguments_and_environment_of_loader(
         const struct starting_stack *stack, const struct starting_stack *stack_from_linux);
 void promise_facts_on_stack_describe_program(const struct starting_stack *stack,

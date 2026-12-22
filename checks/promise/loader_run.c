@@ -20,25 +20,25 @@ static struct {
     const struct program_file *file;
     int amount_of_reads;
     struct started_program program;
-} linux_memory;
+} remembered_by_linux;
 
 struct started_program start_with_loader(const struct program_file *file,
                                          struct starting_stack *stack, struct watched_byte byte) {
-    linux_memory.file = file;
-    linux_memory.amount_of_reads = 0;
-    linux_memory.program.byte = byte;
+    remembered_by_linux.file = file;
+    remembered_by_linux.amount_of_reads = 0;
+    remembered_by_linux.program.byte = byte;
     start_real_loader(1, stack->arguments, stack->environment);
-    return linux_memory.program;
+    return remembered_by_linux.program;
 }
 
 /* The loader reads the header first, the segment table second, then segments. */
 ssize_t pread(int, void *destination, size_t length, off_t file_position) {
-    if (outcome_chosen_by_cbmc()) {
+    if (read_fails()) {
         return failed_or_short_read_chosen_by_cbmc(length);
     }
-    const struct program_file *file = linux_memory.file;
-    linux_memory.amount_of_reads++;
-    switch (linux_memory.amount_of_reads) {
+    const struct program_file *file = remembered_by_linux.file;
+    remembered_by_linux.amount_of_reads++;
+    switch (remembered_by_linux.amount_of_reads) {
     case 1:
         promise(file_position == 0 && length == sizeof(Elf64_Ehdr),
                 "the loader reads the whole header");
@@ -55,8 +55,10 @@ ssize_t pread(int, void *destination, size_t length, off_t file_position) {
     }
 }
 
+bool read_fails(void) { return yes_or_no_chosen_by_cbmc(); }
+
 ssize_t read_segment(uintptr_t start, size_t length, off_t file_position) {
-    struct watched_byte byte = linux_memory.program.byte;
+    struct watched_byte byte = remembered_by_linux.program.byte;
     if (!is_within(byte, start, length)) {
         return length;
     }
@@ -65,7 +67,7 @@ ssize_t read_segment(uintptr_t start, size_t length, off_t file_position) {
         return -1;
     }
     uint64_t distance = byte.address - start;
-    linux_memory.program.byte = byte_copied_from_file(byte, file_position + distance);
+    remembered_by_linux.program.byte = byte_copied_from_file(byte, file_position + distance);
     return length;
 }
 
@@ -74,10 +76,10 @@ long sysconf(int) { return PAGE_LENGTH; }
 void *mmap(void *start, size_t length, int permissions, int flags, int, off_t) {
     promise(flags == (MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE),
             "the loader asks only for free, empty memory of its own");
-    if (!are_possible_pages((uintptr_t)start, length) || outcome_chosen_by_cbmc()) {
+    if (!are_possible_pages((uintptr_t)start, length) || linux_refuses()) {
         return MAP_FAILED;
     }
-    struct watched_byte byte = linux_memory.program.byte;
+    struct watched_byte byte = remembered_by_linux.program.byte;
     if (!is_within(byte, (uintptr_t)start, length)) {
         return start;
     }
@@ -85,9 +87,11 @@ void *mmap(void *start, size_t length, int permissions, int flags, int, off_t) {
     if (is_taken) {
         return refusal_to_replace(start);
     }
-    linux_memory.program.byte = reserved_empty_byte(byte, permissions);
+    remembered_by_linux.program.byte = reserved_empty_byte(byte, permissions);
     return start;
 }
+
+bool linux_refuses(void) { return yes_or_no_chosen_by_cbmc(); }
 
 bool are_possible_pages(uintptr_t start, size_t length) {
     return start % PAGE_LENGTH == 0 && length > 0 && start < MEMORY_END &&
@@ -98,31 +102,31 @@ bool are_possible_pages(uintptr_t start, size_t length) {
 void *refusal_to_replace(const void *start) {
     void *other_start = (void *)address_chosen_by_cbmc();
     consider_only(other_start != start);
-    return outcome_chosen_by_cbmc() ? MAP_FAILED : other_start;
+    return linux_refuses() ? MAP_FAILED : other_start;
 }
 
 void __builtin___clear_cache(void *start, void *end) {
     size_t length = (uintptr_t)end - (uintptr_t)start;
-    struct watched_byte byte = linux_memory.program.byte;
+    struct watched_byte byte = remembered_by_linux.program.byte;
     if (is_within(byte, (uintptr_t)start, length)) {
-        linux_memory.program.byte = byte_known_to_processor(byte);
+        remembered_by_linux.program.byte = byte_known_to_processor(byte);
     }
 }
 
 int mprotect(void *start, size_t length, int permissions) {
-    if (outcome_chosen_by_cbmc()) {
+    if (linux_refuses()) {
         return -1;
     }
-    struct watched_byte byte = linux_memory.program.byte;
+    struct watched_byte byte = remembered_by_linux.program.byte;
     if (is_within(byte, (uintptr_t)start, length)) {
-        linux_memory.program.byte = byte_with_permissions(byte, permissions);
+        remembered_by_linux.program.byte = byte_with_permissions(byte, permissions);
     }
     return 0;
 }
 
 void remember_start(uintptr_t entry_address, uintptr_t stack_address) {
-    linux_memory.program.entry_address = entry_address;
-    linux_memory.program.stack_address = stack_address;
+    remembered_by_linux.program.entry_address = entry_address;
+    remembered_by_linux.program.stack_address = stack_address;
 }
 
 _Noreturn void _exit(int) {

@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -32,7 +32,7 @@
+@@ -34,7 +34,7 @@
  
  static void must_read(int file, void *destination, size_t length, off_t offset) {
      ssize_t read_length = pread(file, destination, length, offset);
