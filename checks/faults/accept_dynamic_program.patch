@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -63,7 +63,7 @@
+ static void require_supported_segments(const struct program *program) {
+     for (size_t segment_number = 0; segment_number < program->segment_count; segment_number++) {
+         const Elf64_Phdr *segment = &program->segments[segment_number];
+-        if (names_dynamic_linker(segment)) {
++        if (names_dynamic_linker(segment) && false) {
+             _exit(PROGRAM_REFUSED);
+         }
+         if (is_executable_stack(segment)) {

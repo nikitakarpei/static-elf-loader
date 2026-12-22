@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -46,7 +46,7 @@
+     bool segment_table_fits =
+         header->e_phentsize == sizeof(Elf64_Phdr) && header->e_phnum <= SEGMENT_LIMIT;
+     bool is_loadable =
+-        is_elf_file && is_fixed_address_program && is_for_this_processor && segment_table_fits;
++        is_elf_file && is_fixed_address_program && segment_table_fits;
+     if (!is_loadable) {
+         _exit(PROGRAM_REFUSED);
+     }

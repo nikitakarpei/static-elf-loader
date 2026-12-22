@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -66,7 +66,7 @@
+         if (names_dynamic_linker(segment)) {
+             _exit(PROGRAM_REFUSED);
+         }
+-        if (is_executable_stack(segment)) {
++        if (is_executable_stack(segment) && false) {
+             _exit(PROGRAM_REFUSED);
+         }
+     }

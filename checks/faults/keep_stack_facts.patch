@@ -1,0 +1,9 @@
+--- main.c
++++ main.c
+@@ -11,6 +11,5 @@
+ int main(int, char **arguments, char **environment) {
+     struct program program = read_program_from(STDIN_FILENO);
+     place_in_memory(&program);
+-    rewrite_program_facts(environment, &program);
+     continue_as_program(program.entry_address, stack_start_below(arguments));
+ }

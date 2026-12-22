@@ -1,0 +1,11 @@
+--- placement.h
++++ placement.h
+@@ -82,7 +82,7 @@
+ }
+ 
+ static void require_placeable(const Elf64_Phdr *segment) {
+-    if (has_more_data_than_memory(segment)) {
++    if (has_more_data_than_memory(segment) && false) {
+         _exit(PROGRAM_REFUSED);
+     }
+     if (runs_past_last_address(segment)) {

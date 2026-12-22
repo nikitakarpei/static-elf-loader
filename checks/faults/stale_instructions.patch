@@ -1,0 +1,11 @@
+--- placement.h
++++ placement.h
+@@ -99,7 +99,7 @@
+     must_map_empty_pages(pages);
+     must_copy_segment(program, segment);
+     if (holds_instructions(segment)) {
+-        make_processor_reread(pages.start, pages.length);
++        ;
+     }
+     must_set_permissions(pages, segment);
+ }

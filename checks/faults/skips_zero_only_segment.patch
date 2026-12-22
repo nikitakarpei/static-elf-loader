@@ -1,0 +1,13 @@
+--- program.h
++++ program.h
+@@ -72,7 +72,9 @@
+     }
+ }
+ 
+-static bool belongs_in_memory(const Elf64_Phdr *segment) { return segment->p_type == PT_LOAD; }
++static bool belongs_in_memory(const Elf64_Phdr *segment) {
++    return segment->p_type == PT_LOAD && segment->p_filesz > 0;
++}
+ 
+ static bool holds_file_position(const Elf64_Phdr *segment, uint64_t file_position) {
+     return file_position >= segment->p_offset &&

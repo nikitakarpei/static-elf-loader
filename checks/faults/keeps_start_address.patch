@@ -1,0 +1,12 @@
+--- initial_stack.h
++++ initial_stack.h
+@@ -38,9 +38,6 @@
+     if (fact->a_type == AT_PHNUM) {
+         fact->a_un.a_val = program->segment_count;
+     }
+-    if (fact->a_type == AT_ENTRY) {
+-        fact->a_un.a_val = program->entry_address;
+-    }
+ }
+ 
+ static void rewrite_program_facts(char **environment, const struct program *program) {

@@ -1,0 +1,11 @@
+--- initial_stack.h
++++ initial_stack.h
+@@ -12,7 +12,7 @@
+ 
+ #include "program.h"
+ 
+-static bool is_empty_slot(char *const *slot) { return *slot == NULL; }
++static bool is_empty_slot(char *const *slot) { return *slot == NULL || **slot == '\0'; }
+ 
+ static char **slot_after(char **slot) { return slot + 1; }
+ 

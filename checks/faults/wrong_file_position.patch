@@ -1,0 +1,11 @@
+--- placement.h
++++ placement.h
+@@ -48,7 +48,7 @@
+ }
+ 
+ static void must_copy_segment(const struct program *program, const Elf64_Phdr *segment) {
+-    must_read(program->file, (void *)segment->p_vaddr, segment->p_filesz, segment->p_offset);
++    must_read(program->file, (void *)segment->p_vaddr, segment->p_filesz, 0);
+ }
+ 
+ static bool is_readable(const Elf64_Phdr *segment) { return segment->p_flags & PF_R; }

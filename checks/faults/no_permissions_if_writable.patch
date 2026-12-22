@@ -1,0 +1,13 @@
+--- placement.h
++++ placement.h
+@@ -101,7 +101,9 @@
+     if (holds_instructions(segment)) {
+         make_processor_reread(pages.start, pages.length);
+     }
+-    must_set_permissions(pages, segment);
++    if (!is_writable(segment)) {
++        must_set_permissions(pages, segment);
++    }
+ }
+ 
+ static void place_in_memory(const struct program *program) {

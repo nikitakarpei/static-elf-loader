@@ -1,0 +1,11 @@
+--- placement.h
++++ placement.h
+@@ -105,7 +105,7 @@
+ }
+ 
+ static void place_in_memory(const struct program *program) {
+-    for (size_t segment_number = 0; segment_number < program->segment_count; segment_number++) {
++    for (size_t segment_number = 0; segment_number + 1 < program->segment_count; segment_number++) {
+         const Elf64_Phdr *segment = &program->segments[segment_number];
+         if (belongs_in_memory(segment)) {
+             place_segment(program, segment);
