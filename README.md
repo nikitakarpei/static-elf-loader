@@ -66,7 +66,7 @@ Limits of the checks:
 - CBMC does not see the jump into the program, or whether every promised program starts. Only the
   tests cover these, with a few programs.
 - CBMC relies on a model of Linux, which can have errors of its own.
-- No test has run on a phone.
+- No automated test runs on a phone.
 
 ## License
 
