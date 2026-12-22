@@ -1,0 +1,88 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned tools
+        uses: ./.github/actions/install-tools
+        with:
+          tools: zig
+
+      - name: Check that two builds give the same files
+        run: checks/reproducible.sh
+
+  check:
+    name: ${{ matrix.check }} (${{ matrix.processor }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [general, promise, faults]
+        processor: [amd64, arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned tools
+        uses: ./.github/actions/install-tools
+        with:
+          tools: cbmc
+
+      - name: Run the check
+        env:
+          CHECK: ${{ matrix.check }}
+          PROCESSOR: ${{ matrix.processor }}
+        run: checks/check.sh "$CHECK" "$PROCESSOR"
+
+  tests:
+    name: tests (${{ matrix.processor }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        processor: [amd64, arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-system-x86 qemu-system-arm
+
+      - name: Install the pinned tools
+        uses: ./.github/actions/install-tools
+        with:
+          tools: zig kernels
+
+      - name: Run the tests
+        env:
+          PROCESSOR: ${{ matrix.processor }}
+        run: checks/check.sh tests "$PROCESSOR"
+
+      - name: Show the log of the computer
+        if: failure()
+        env:
+          PROCESSOR: ${{ matrix.processor }}
+        run: cat "build/checks/$PROCESSOR/tests.log"

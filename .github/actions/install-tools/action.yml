@@ -1,0 +1,22 @@
+name: install-tools
+description: Installs the pinned tools. The installer checks every download, also one from the cache.
+inputs:
+  tools:
+    description: The names that tools/install.sh takes
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Keep the downloads between runs
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .tools/downloads
+        key: tools-${{ runner.os }}-${{ runner.arch }}-${{ inputs.tools }}-${{ hashFiles('tools/install.sh') }}
+
+    - name: Install the tools
+      shell: bash
+      env:
+        TOOLS: ${{ inputs.tools }}
+      run: |
+        read -ra tools <<< "$TOOLS"
+        ./tools/install.sh "${tools[@]}"

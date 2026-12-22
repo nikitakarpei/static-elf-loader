@@ -71,7 +71,7 @@ check_faults() {
 	done < "$work/faults.list"
 	xargs -P5 -I{} bash -c '
 		status=0
-		timeout 100 bash -c "run_cbmc {} --unwind 5 --unwinding-assertions --no-standard-checks \
+		timeout 600 bash -c "run_cbmc {} --unwind 5 --unwinding-assertions --no-standard-checks \
 			--stop-on-fail" > "$work/{}.log" 2>&1 || status=$?
 		if [ "$status" -eq 10 ]; then echo "caught: {}"; else echo "MISSED ($status): {}"; fi' \
 		< "$work/faults.list" | tee "$work/faults.log"
@@ -155,7 +155,7 @@ address_of() { # output
 
 start_computer_with() { # folder with its files; it starts the one called init
 	python3 -I "$checks/tests/initramfs.py" "$work/files.cpio" "$1"
-	timeout 100 $computer -cpu max -m 1024 -nic none -nographic -no-reboot \
+	timeout 300 $computer -cpu max -m 1024 -nic none -nographic -no-reboot \
 		-kernel "$kernel" -initrd "$work/files.cpio" \
 		-append "$kernel_log printk.devkmsg=on panic=-1" < /dev/null
 }

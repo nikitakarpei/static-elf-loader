@@ -10,6 +10,17 @@ It supports amd64 and arm64.
 build/loader-arm64 < program
 ```
 
+## Releases
+
+[Releases](https://github.com/nikitakarpei/static-elf-loader/releases) contain a loader for each
+processor, and an Android archive with both. Each file has a signed attestation of the commit and
+the workflow that built it:
+
+```sh
+gh attestation verify static-elf-loader-linux-arm64 --repo nikitakarpei/static-elf-loader \
+  --signer-workflow nikitakarpei/static-elf-loader/.github/workflows/release.yml
+```
+
 ## Promise
 
 - A program runs exactly as its file describes, with the loader's arguments and environment,

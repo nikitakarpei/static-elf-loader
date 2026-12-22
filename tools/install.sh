@@ -1,6 +1,7 @@
 #!/bin/bash
-# install.sh    downloads the pinned tools into .tools/
+# install.sh [zig | cbmc | kernels]...    installs the pinned tools into .tools/; without a name: all
 #
+# Downloads stay in .tools/downloads/, and every installation checks their SHA-256 again.
 # QEMU is not downloaded: the tests use qemu-system-x86_64 and qemu-system-aarch64 from the system.
 set -euo pipefail
 tools=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -28,58 +29,80 @@ case $(uname -sm) in
 	;;
 esac
 
+install_zig() {
+	archive=$downloads/$zig_name.tar.xz
+	has_sum "$archive" "$zig_sum" ||
+		download "$archive" "https://ziglang.org/download/$zig_version/$zig_name.tar.xz"
+	require_sum "$archive" "$zig_sum"
+	mkdir "$unpacked/zig"
+	tar -xf "$archive" -C "$unpacked/zig" --strip-components=1
+	replace zig
+}
+
+install_cbmc() {
+	archive=$downloads/$cbmc_name
+	has_sum "$archive" "$cbmc_sum" ||
+		download "$archive" \
+			"https://github.com/diffblue/cbmc/releases/download/cbmc-$cbmc_version/$cbmc_name"
+	require_sum "$archive" "$cbmc_sum"
+	dpkg-deb -x "$archive" "$unpacked/cbmc"
+	replace cbmc
+}
+
+# Google publishes the kernels inside large system images. Only the kernels are downloaded.
+install_kernels() {
+	mkdir "$unpacked/kernels"
+	install_kernel amd64 x86_64 b1e5cd842220175a4c07be9a2bcf5beb7b336794b00cf9b7b53abf35557b24df
+	install_kernel arm64 arm64-v8a 4076bd230e0832e23837e62c1fb03daf5eb4fd5aac731818320c26fa1bf8b2e5
+	replace kernels
+}
+
+install_kernel() { # processor, Android's name for it, SHA-256
+	kernel=$downloads/kernel-$1
+	has_sum "$kernel" "$3" ||
+		python3 -I "$tools/fetch_from_zip.py" "$android_images/$2-34_r04.zip" "$2/kernel-ranchu" "$kernel"
+	require_sum "$kernel" "$3"
+	cp "$kernel" "$unpacked/kernels/$1"
+}
+
 download() { # output, address
 	curl -fsSL --retry 5 --retry-all-errors -o "$1" "$2"
+}
+
+has_sum() { # file, SHA-256
+	[ -f "$1" ] && require_sum "$1" "$2" 2> /dev/null > /dev/null
 }
 
 require_sum() { # file, SHA-256
 	echo "$2  $1" | sha256sum --check --quiet
 }
 
-install_zig() {
-	download "$downloads/zig.tar.xz" "https://ziglang.org/download/$zig_version/$zig_name.tar.xz"
-	require_sum "$downloads/zig.tar.xz" "$zig_sum"
-	mkdir "$downloads/zig"
-	tar -xf "$downloads/zig.tar.xz" -C "$downloads/zig" --strip-components=1
-	replace zig
-}
-
-install_cbmc() {
-	download "$downloads/cbmc.deb" \
-		"https://github.com/diffblue/cbmc/releases/download/cbmc-$cbmc_version/$cbmc_name"
-	require_sum "$downloads/cbmc.deb" "$cbmc_sum"
-	dpkg-deb -x "$downloads/cbmc.deb" "$downloads/cbmc"
-	replace cbmc
-}
-
-# Google publishes the kernels inside large system images. Only the kernels are downloaded.
-install_kernels() {
-	mkdir "$downloads/kernels"
-	fetch_kernel amd64 x86_64 b1e5cd842220175a4c07be9a2bcf5beb7b336794b00cf9b7b53abf35557b24df
-	fetch_kernel arm64 arm64-v8a 4076bd230e0832e23837e62c1fb03daf5eb4fd5aac731818320c26fa1bf8b2e5
-	replace kernels
-}
-
-fetch_kernel() { # processor, Android's name for it, SHA-256
-	python3 -I "$tools/fetch_from_zip.py" "$android_images/$2-34_r04.zip" "$2/kernel-ranchu" \
-		"$downloads/kernels/$1"
-	require_sum "$downloads/kernels/$1" "$3"
-}
-
 replace() { # tool
 	rm -rf "${installed:?}/$1"
-	mv "$downloads/$1" "$installed/$1"
+	mv "$unpacked/$1" "$installed/$1"
 }
 
-mkdir -p "$installed"
-downloads=$(mktemp -d "$installed/downloads.XXXXXX")
-trap 'rm -rf "$downloads"' EXIT
-install_zig &
-zig=$!
-install_cbmc &
-cbmc=$!
-install_kernels &
-kernels=$!
-wait "$zig"
-wait "$cbmc"
-wait "$kernels"
+[ $# -gt 0 ] || set -- zig cbmc kernels
+for tool in "$@"; do
+	case $tool in
+	zig | cbmc | kernels) ;;
+	*)
+		sed -n '2p' "$0"
+		exit 64
+		;;
+	esac
+done
+downloads=$installed/downloads
+mkdir -p "$downloads"
+unpacked=$(mktemp -d "$installed/unpacked.XXXXXX")
+trap 'rm -rf "$unpacked"' EXIT
+installations=()
+for tool in "$@"; do
+	"install_$tool" &
+	installations+=($!)
+done
+status=0
+for installation in "${installations[@]}"; do
+	wait "$installation" || status=1
+done
+exit "$status"
