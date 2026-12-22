@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -32,7 +32,7 @@
+ 
+ static void must_read(int file, void *destination, size_t length, off_t offset) {
+     ssize_t read_length = pread(file, destination, length, offset);
+-    if (read_length != (ssize_t)length) {
++    if (read_length < 0) {
+         _exit(PROGRAM_UNREADABLE);
+     }
+ }

@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -123,7 +123,7 @@
+ }
+ 
+ static int exact_empty_mapping_flags(void) {
+-    return MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE;
++    return MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED;
+ }
+ 
+ static void must_map_empty_pages(struct page_range pages) {

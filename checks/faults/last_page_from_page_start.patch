@@ -1,0 +1,12 @@
+--- program.h
++++ program.h
+@@ -114,7 +114,7 @@
+ static struct page_range pages_covering(const Elf64_Phdr *segment) {
+     uintptr_t page_size = sysconf(_SC_PAGESIZE);
+     uintptr_t start_address = page_start_of(segment->p_vaddr, page_size);
+-    uintptr_t last_address = segment->p_vaddr + segment->p_memsz - 1;
++    uintptr_t last_address = start_address + segment->p_memsz - 1;
+     uintptr_t end_address = page_start_of(last_address, page_size) + page_size;
+     return (struct page_range){
+         .start = (char *)start_address,
+Only in ag05: program.h.orig

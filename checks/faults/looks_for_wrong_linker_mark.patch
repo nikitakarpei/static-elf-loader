@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -67,7 +67,7 @@
+ }
+ 
+ static bool needs_dynamic_linker(const struct program *program) {
+-    return segment_of_type(program, PT_INTERP) != NULL;
++    return segment_of_type(program, PT_DYNAMIC) != NULL;
+ }
+ 
+ static void require_self_contained(const struct program *program) {

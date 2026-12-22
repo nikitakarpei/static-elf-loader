@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -142,7 +142,7 @@
+ 
+ static bool is_readable(const Elf64_Phdr *segment) { return segment->p_flags & PF_R; }
+ 
+-static bool is_writable(const Elf64_Phdr *segment) { return segment->p_flags & PF_W; }
++static bool is_writable(const Elf64_Phdr *segment) { return segment->p_flags & PF_X; }
+ 
+ static int permissions_of(const Elf64_Phdr *segment) {
+     int read_permission = is_readable(segment) ? PROT_READ : PROT_NONE;

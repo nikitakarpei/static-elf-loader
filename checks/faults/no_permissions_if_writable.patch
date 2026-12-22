@@ -1,0 +1,14 @@
+--- program.h
++++ program.h
+@@ -168,7 +168,9 @@
+     if (holds_instructions(segment)) {
+         forget_old_instructions(pages.start, pages.length);
+     }
+-    must_set_permissions(pages, segment);
++    if (!is_writable(segment)) {
++        must_set_permissions(pages, segment);
++    }
+ }
+ 
+ static void place_in_memory(const struct program *program) {
+Only in ag10: program.h.orig

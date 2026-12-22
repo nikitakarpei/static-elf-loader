@@ -1,0 +1,10 @@
+--- program.h
++++ program.h
+@@ -102,7 +102,6 @@
+         .segment_count = header.e_phnum,
+     };
+     must_read(file, program.segments, header.e_phnum * sizeof(Elf64_Phdr), header.e_phoff);
+-    require_self_contained(&program);
+     program.segment_table_address = require_address_of(header.e_phoff, &program);
+     return program;
+ }

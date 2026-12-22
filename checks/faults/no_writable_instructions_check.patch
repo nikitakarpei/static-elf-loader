@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -177,7 +177,7 @@
+     if (runs_past_last_address(segment)) {
+         _exit(PROGRAM_REFUSED);
+     }
+-    if (has_writable_instructions(segment)) {
++    if (has_writable_instructions(segment) && false) {
+         _exit(PROGRAM_REFUSED);
+     }
+ }

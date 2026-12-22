@@ -1,0 +1,10 @@
+--- processor.h
++++ processor.h
+@@ -68,7 +68,6 @@
+                      "xor %%eax, %%eax\n"
+                      "xor %%ebx, %%ebx\n"
+                      "xor %%ecx, %%ecx\n"
+-                     "xor %%edx, %%edx\n"
+                      "xor %%esi, %%esi\n"
+                      "xor %%edi, %%edi\n"
+                      "xor %%ebp, %%ebp\n"

@@ -1,0 +1,11 @@
+--- program.h
++++ program.h
+@@ -48,7 +48,7 @@
+     bool is_fixed_address_program = header->e_type == ET_EXEC;
+     bool is_for_this_processor = header->e_machine == PROCESSOR_ELF_MACHINE;
+     bool segment_table_fits =
+-        header->e_phentsize == sizeof(Elf64_Phdr) && header->e_phnum <= SEGMENT_LIMIT;
++        header->e_phentsize == sizeof(Elf64_Phdr) && header->e_phnum > 0;
+     bool is_loadable =
+         is_elf_file && is_fixed_address_program && is_for_this_processor && segment_table_fits;
+     if (!is_loadable) {

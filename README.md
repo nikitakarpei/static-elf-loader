@@ -1,0 +1,48 @@
+# static-elf-loader
+
+A small C program that runs a static Linux program from standard input, without `exec`.
+It is for systems that refuse to execute downloaded files, such as Android.
+It supports amd64 and arm64.
+
+```sh
+./tools/install.sh
+./build.sh arm64
+build/loader-arm64 < program
+```
+
+## Promise
+
+- A program runs exactly as its file describes, with the loader's arguments and environment,
+  and with nothing left over from the loader in its registers.
+- Otherwise, no part of the program runs, and the exit status gives the reason.
+
+The full promise is in [`promise.c`](checks/promise/promise.c).
+
+## Not included
+
+- **Trust:** the loader does not check who made a program.
+- **Isolation:** the program has all the rights and open files of the loader's process.
+- **Dynamic programs:** the loader refuses them.
+
+## Checks
+
+[CBMC](https://www.cprover.org/cbmc/) looks for inputs that break the promise.
+Tests run real programs on Android's kernel in QEMU.
+
+```sh
+checks/check.sh general
+checks/check.sh promise
+checks/check.sh faults
+checks/check.sh tests
+```
+
+Known limits:
+
+- The promise is checked for programs of up to 6 segments. The loader accepts 16.
+- CBMC does not see the assembly, which only the tests cover.
+- CBMC relies on a model of Linux, which can have errors of its own.
+- No test has run on a phone.
+
+## License
+
+Apache 2.0. Built loaders contain parts of [musl](https://musl.libc.org), which has the MIT license.

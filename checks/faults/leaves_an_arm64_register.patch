@@ -1,0 +1,10 @@
+--- processor.h
++++ processor.h
+@@ -44,7 +44,6 @@
+                      "mov x18, xzr\n"
+                      "mov x19, xzr\n"
+                      "mov x20, xzr\n"
+-                     "mov x21, xzr\n"
+                      "mov x22, xzr\n"
+                      "mov x23, xzr\n"
+                      "mov x24, xzr\n"
