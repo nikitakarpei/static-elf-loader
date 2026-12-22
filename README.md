@@ -23,17 +23,17 @@ gh attestation verify static-elf-loader-linux-arm64 --repo nikitakarpei/static-e
 
 ## Promise
 
-- A program runs exactly as its file describes, with the loader's arguments and environment,
-  and with nothing left over from the loader in its registers.
+- A program is placed in memory exactly as its file describes, and gets the loader's arguments
+  and environment.
 - Otherwise, no part of the program runs, and the exit status gives the reason.
 
-The full promise is in [`promise.c`](checks/promise/promise.c).
+The full promise, with the programs it covers, is in [`promise.c`](checks/promise/promise.c).
 
 ## Not included
 
 - **Trust:** the loader does not check who made a program.
 - **Isolation:** the program has all the rights and open files of the loader's process.
-- **Dynamic programs:** the loader refuses them.
+- **Dynamic programs:** the loader refuses every program that names a dynamic linker.
 
 ## Checks
 
@@ -47,10 +47,23 @@ checks/check.sh faults
 checks/check.sh tests
 ```
 
-Known limits:
+## Known limits
+
+Differences from a program that Linux starts itself:
+
+- Standard input must be a file, not a pipe.
+- The loader stays in memory, and its values stay in most registers.
+- The heap starts after the loader, not after the program.
+- The program's own file name, as Linux reports it, is the loader's.
+- Linux may clear one word of the loader's memory when the first thread ends, even if the
+  program has put its own data there.
+- On arm64, branch protection (BTI) is off.
+
+Limits of the checks:
 
 - The promise is checked for programs of up to 6 segments. The loader accepts 16.
-- CBMC does not see the assembly, which only the tests cover.
+- CBMC does not see the jump into the program, or whether every promised program starts. Only the
+  tests cover these, with a few programs.
 - CBMC relies on a model of Linux, which can have errors of its own.
 - No test has run on a phone.
 

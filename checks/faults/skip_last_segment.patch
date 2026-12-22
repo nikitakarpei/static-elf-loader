@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -172,7 +172,7 @@
+@@ -192,7 +192,7 @@
  }
  
  static void place_in_memory(const struct program *program) {

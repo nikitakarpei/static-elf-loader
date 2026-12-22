@@ -1,4 +1,5 @@
-"""Writes the test files. Each program exits with the number in its data segment."""
+"""Writes the test files. Each program exits with the number in its data segment, plus the
+register that must be zero because the program gets no function to call at its exit."""
 import pathlib
 import struct
 
@@ -7,12 +8,13 @@ READ, READ_WRITE, READ_EXECUTE, ALL = 4, 6, 5, 7
 HEADERS, DATA, CODE = 0x3F0000, 0x401000, 0x402000
 PT_LOAD = 1
 
-EXIT_WITH_DATA_ON_AMD64 = b"\x8b\x3c\x25" + struct.pack("<I", DATA) + b"\xb8\x3c\0\0\0\x0f\x05"
+EXIT_WITH_DATA_ON_AMD64 = b"\x8b\x3c\x25" + struct.pack("<I", DATA) + b"\x01\xd7\xb8\x3c\0\0\0\x0f\x05"
 EXIT_WITH_DATA_ON_ARM64 = struct.pack(
-    "<5I",
+    "<6I",
     0xD2A00801,  # mov x1, #0x400000
     0xF2820001,  # movk x1, #0x1000
-    0xB9400020,  # ldr w0, [x1]
+    0xB9400021,  # ldr w1, [x1]
+    0x0B010000,  # add w0, w0, w1
     0xD2800BA8,  # mov x8, #93
     0xD4000001,  # svc #0
 )

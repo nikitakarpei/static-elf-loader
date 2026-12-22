@@ -56,23 +56,23 @@ static void require_loadable(const Elf64_Ehdr *header) {
     }
 }
 
-static const Elf64_Phdr *segment_of_type(const struct program *program, Elf64_Word segment_type) {
+static bool holds_instructions(const Elf64_Phdr *segment) { return segment->p_flags & PF_X; }
+
+static bool names_dynamic_linker(const Elf64_Phdr *segment) { return segment->p_type == PT_INTERP; }
+
+static bool is_executable_stack(const Elf64_Phdr *segment) {
+    return segment->p_type == PT_GNU_STACK && holds_instructions(segment);
+}
+
+static void require_supported_segments(const struct program *program) {
     for (size_t segment_number = 0; segment_number < program->segment_count; segment_number++) {
         const Elf64_Phdr *segment = &program->segments[segment_number];
-        if (segment->p_type == segment_type) {
-            return segment;
+        if (names_dynamic_linker(segment)) {
+            _exit(PROGRAM_REFUSED);
         }
-    }
-    return NULL;
-}
-
-static bool needs_dynamic_linker(const struct program *program) {
-    return segment_of_type(program, PT_INTERP) != NULL;
-}
-
-static void require_self_contained(const struct program *program) {
-    if (needs_dynamic_linker(program)) {
-        _exit(PROGRAM_REFUSED);
+        if (is_executable_stack(segment)) {
+            _exit(PROGRAM_REFUSED);
+        }
     }
 }
 
@@ -102,7 +102,7 @@ static struct program read_program_from(int file) {
         .segment_count = header.e_phnum,
     };
     must_read(file, program.segments, header.e_phnum * sizeof(Elf64_Phdr), header.e_phoff);
-    require_self_contained(&program);
+    require_supported_segments(&program);
     program.segment_table_address = require_address_of(header.e_phoff, &program);
     return program;
 }
@@ -137,8 +137,6 @@ static void must_map_empty_pages(struct page_range pages) {
 static void must_copy_segment(const struct program *program, const Elf64_Phdr *segment) {
     must_read(program->file, (void *)segment->p_vaddr, segment->p_filesz, segment->p_offset);
 }
-
-static bool holds_instructions(const Elf64_Phdr *segment) { return segment->p_flags & PF_X; }
 
 static bool is_readable(const Elf64_Phdr *segment) { return segment->p_flags & PF_R; }
 

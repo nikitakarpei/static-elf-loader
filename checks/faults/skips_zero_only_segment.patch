@@ -11,4 +11,3 @@
  
  static bool holds_file_position(const Elf64_Phdr *segment, uint64_t file_position) {
      return file_position >= segment->p_offset &&
-Only in ag06: program.h.orig

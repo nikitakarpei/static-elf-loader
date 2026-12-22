@@ -72,6 +72,8 @@ ssize_t read_segment(uintptr_t start, size_t length, off_t file_position) {
 long sysconf(int) { return PAGE_LENGTH; }
 
 void *mmap(void *start, size_t length, int permissions, int flags, int, off_t) {
+    promise(flags == (MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE),
+            "the loader asks only for free, empty memory of its own");
     if (!are_possible_pages((uintptr_t)start, length) || outcome_chosen_by_cbmc()) {
         return MAP_FAILED;
     }
@@ -80,8 +82,7 @@ void *mmap(void *start, size_t length, int permissions, int flags, int, off_t) {
         return start;
     }
     bool is_taken = byte.belongs_to_loader || byte.is_reserved;
-    bool keeps_taken_pages = flags & MAP_FIXED_NOREPLACE;
-    if (is_taken && keeps_taken_pages) {
+    if (is_taken) {
         return refusal_to_replace(start);
     }
     linux_memory.program.byte = reserved_empty_byte(byte, permissions);

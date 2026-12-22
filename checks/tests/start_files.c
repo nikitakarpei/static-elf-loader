@@ -17,40 +17,43 @@ static void report_to_kernel_log(void) {
     setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
 }
 
-static _Noreturn void become_loader_of(const char *loader, const char *file) {
+static char *arguments[] = {"loader", "one", "two", NULL};
+static char *one_entry[] = {"FIRST=1", NULL};
+static char *two_entries[] = {"FIRST=1", "SECOND=2", NULL};
+
+static _Noreturn void become_loader_of(const char *file, char **environment) {
     int opened_file = open(file, O_RDONLY);
     dup2(opened_file, STDIN_FILENO);
-    execl(loader, loader, (char *)NULL);
+    execve("/loader", arguments, environment);
     _exit(NOT_STARTED);
 }
 
-static int exit_status_of(const char *loader, const char *file) {
+static int exit_status_of(const char *file, char **environment) {
     pid_t child = fork();
     if (child == 0) {
-        become_loader_of(loader, file);
+        become_loader_of(file, environment);
     }
     int ending;
     waitpid(child, &ending, 0);
     return WIFEXITED(ending) ? WEXITSTATUS(ending) : -WTERMSIG(ending);
 }
 
-static bool gives(int expected_status, const char *loader, const char *file) {
-    int status = exit_status_of(loader, file);
+static bool gives(int expected_status, const char *file, char **environment) {
+    int status = exit_status_of(file, environment);
     bool is_expected = status == expected_status;
-    printf("%s: %s gave %d to %s\n", is_expected ? "ok" : "FAILED", file, status, loader);
+    printf("%s: %s gave %d\n", is_expected ? "ok" : "FAILED", file, status);
     return is_expected;
 }
 
 static bool all_tests_pass(void) {
     bool results[] = {
-        gives(0, "/loader", "/clean_registers"),
-        gives(0, "/fills_registers.loader", "/clean_registers"),
-        gives(1, "/leaves_a_register.loader", "/clean_registers"),
-        gives(1, "/leaves_a_vector_register.loader", "/clean_registers"),
-        gives(7, "/loader", "/startable.elf"),
-        gives(101, "/loader", "/more_data_than_memory.elf"),
-        gives(101, "/loader", "/size_wraps_around.elf"),
-        gives(101, "/loader", "/writable_instructions.elf"),
+        gives(0, "/c_program", one_entry),
+        gives(0, "/c_program", two_entries),
+        gives(7, "/startable.elf", one_entry),
+        gives(100, "/dev/null", one_entry),
+        gives(101, "/more_data_than_memory.elf", one_entry),
+        gives(101, "/size_wraps_around.elf", one_entry),
+        gives(101, "/writable_instructions.elf", one_entry),
     };
     for (size_t number = 0; number < sizeof(results) / sizeof(results[0]); number++) {
         if (!results[number]) {

@@ -1,11 +1,11 @@
 --- program.h
 +++ program.h
-@@ -67,7 +67,7 @@
- }
+@@ -58,7 +58,7 @@
  
- static bool needs_dynamic_linker(const struct program *program) {
--    return segment_of_type(program, PT_INTERP) != NULL;
-+    return segment_of_type(program, PT_DYNAMIC) != NULL;
- }
+ static bool holds_instructions(const Elf64_Phdr *segment) { return segment->p_flags & PF_X; }
  
- static void require_self_contained(const struct program *program) {
+-static bool names_dynamic_linker(const Elf64_Phdr *segment) { return segment->p_type == PT_INTERP; }
++static bool names_dynamic_linker(const Elf64_Phdr *segment) { return segment->p_type == PT_DYNAMIC; }
+ 
+ static bool is_executable_stack(const Elf64_Phdr *segment) {
+     return segment->p_type == PT_GNU_STACK && holds_instructions(segment);

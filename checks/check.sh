@@ -65,13 +65,13 @@ check_promise() {
 check_faults() {
 	for fault in "$checks"/faults/*.patch; do
 		basename "$fault" .patch
-	done | grep -v '^leaves_an_.*_register$' > "$work/faults.list"
+	done > "$work/faults.list"
 	while read -r fault; do
 		copy_faulty_loader "$fault" 3
 	done < "$work/faults.list"
 	xargs -P5 -I{} bash -c '
 		status=0
-		timeout 600 bash -c "run_cbmc {} --unwind 5 --unwinding-assertions --no-standard-checks \
+		timeout 600 bash -c "run_cbmc {} --unwind 5 --no-unwinding-assertions --no-standard-checks \
 			--stop-on-fail" > "$work/{}.log" 2>&1 || status=$?
 		if [ "$status" -eq 10 ]; then echo "caught: {}"; else echo "MISSED ($status): {}"; fi' \
 		< "$work/faults.list" | tee "$work/faults.log"
@@ -83,17 +83,9 @@ check_tests() {
 	rm -rf "$files"
 	mkdir -p "$files"
 	cp "$checks/tests/files/$processor"/*.elf "$files/"
-	build "$files/loader" "$loader/main.c"
-	copy_loader fills_registers 16
-	fill_registers_in fills_registers
-	build "$files/fills_registers.loader" "$work/fills_registers/main.c"
-	for kind in register vector_register; do
-		fault=leaves_an_${processor}_$kind
-		copy_faulty_loader "$fault" 16
-		fill_registers_in "$fault"
-		build "$files/leaves_a_$kind.loader" "$work/$fault/main.c"
-	done
-	build "$files/clean_registers" -nostdlib "$checks/tests/clean_registers.c"
+	"$repository/build.sh" "$processor"
+	cp "$repository/build/loader-$processor" "$files/loader"
+	build "$files/c_program" "$checks/tests/c_program.c"
 	build "$files/init" "$checks/tests/start_files.c"
 	start_computer_with "$files" > "$work/tests.log" 2>&1 || true
 	grep -aoE '(ok|FAILED): /.*' "$work/tests.log" || true
@@ -116,11 +108,6 @@ copy_faulty_loader() { # fault, segment limit
 	patch -s -d "$work/$1" -p0 < "$checks/faults/$1.patch"
 }
 
-# The loader itself uses few registers. Full ones show that it clears them all.
-fill_registers_in() { # name
-	patch -s -d "$work/$1" -p0 < "$checks/tests/fill_registers.patch"
-}
-
 set_limit() { # name, value, file
 	sed -i "s/define $1 16/define $1 $2/" "$3"
 	grep -q "define $1 $2\$" "$3"
@@ -139,18 +126,8 @@ run_cbmc() { # name, options
 }
 export -f run_cbmc
 
-build() { # output, options and source
-	output=$1
-	shift
-	"$zig" cc -target "$zig_target" -std=gnu23 -static -no-pie -O2 -Wall -Wextra -Werror \
-		-Wl,--image-base="$(address_of "$output")" -o "$output" "$@"
-}
-
-address_of() { # output
-	case $1 in
-	*loader) echo 0x10000000 ;;
-	*) echo 0x400000 ;;
-	esac
+build() { # output, source
+	"$zig" cc -target "$zig_target" -std=gnu23 -static -no-pie -O2 -Wall -Wextra -Werror -o "$1" "$2"
 }
 
 start_computer_with() { # folder with its files; it starts the one called init

@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -166,7 +166,7 @@
+@@ -186,7 +186,7 @@
      must_map_empty_pages(pages);
      must_copy_segment(program, segment);
      if (holds_instructions(segment)) {
@@ -9,4 +9,3 @@
      }
      must_set_permissions(pages, segment);
  }
-Only in ag12: program.h.orig

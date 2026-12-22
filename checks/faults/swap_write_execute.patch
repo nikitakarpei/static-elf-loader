@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -142,7 +142,7 @@
+@@ -140,7 +140,7 @@
  
  static bool is_readable(const Elf64_Phdr *segment) { return segment->p_flags & PF_R; }
  

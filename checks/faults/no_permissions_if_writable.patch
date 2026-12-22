@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -168,7 +168,9 @@
+@@ -188,7 +188,9 @@
      if (holds_instructions(segment)) {
          forget_old_instructions(pages.start, pages.length);
      }
@@ -11,4 +11,3 @@
  }
  
  static void place_in_memory(const struct program *program) {
-Only in ag10: program.h.orig

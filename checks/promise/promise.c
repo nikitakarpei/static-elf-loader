@@ -2,30 +2,30 @@
  * The promise of the loader:
  *
  * 1. If it starts a program, it is exactly the program in the file, with the
- *    loader's own arguments and environment, and with zero in every general and
- *    vector register. On arm64 the one register that holds the jump address is
- *    not zero.
+ *    loader's own arguments and environment, and with no function to call at
+ *    its exit.
  * 2. Otherwise it exits, and runs none of the program.
  * 3. It starts every program that has all of these traits, unless Linux refuses
- *    it memory or the file cannot be read:
+ *    it memory or the file cannot be read at any position, as with a pipe:
+ *    - it is a valid 64-bit ELF file
  *    - it is static: it needs no other file
  *    - it has a fixed address
  *    - it is built for this processor
- *    - it has at most 16 segments
- *    - no two of its segments share a memory page
- *    - no segment is both writable and executable
+ *    - its segment table has at most 16 entries, and is itself in a loaded segment
+ *    - no loaded segment is empty, or has 2 GiB or more in the file
+ *    - no two loaded segments share a memory page
+ *    - no loaded segment is both writable and executable, and neither is the stack
  *    - the memory it asks for is free
  *
- * CBMC looks for a file that breaks points 1 and 2. It does not check the
- * registers, which clean_registers.c tests, or point 3, which needs starts of
- * real programs.
+ * CBMC looks for a file that breaks points 1 and 2. It does not see the jump
+ * into the program, or point 3. Both need starts of real programs.
  *
  * CBMC chooses the file, the stack, one byte of memory, one segment and one fact.
  * It tries every possible choice, so what holds for the chosen one holds for all.
  *
  * The facts on the stack are Linux's notes about the program it started: where
  * its segment table is, where it starts. Linux wrote them about the loader, so
- * the loader must rewrite them to describe the new program.
+ * the loader must rewrite these to describe the new program.
  */
 #include "promise.h"
 
@@ -58,6 +58,8 @@ void promise_file_is_startable(const Elf64_Ehdr *header) {
 
 void promise_segment_is_permitted(Elf64_Phdr segment) {
     promise(segment.p_type != PT_INTERP, "the program needs no dynamic linker");
+    promise(segment.p_type != PT_GNU_STACK || !(segment.p_flags & PF_X),
+            "the program needs no executable stack");
     if (segment.p_type == PT_LOAD) {
         promise(!(segment.p_flags & PF_W) || !(segment.p_flags & PF_X),
                 "no segment is both writable and executable");

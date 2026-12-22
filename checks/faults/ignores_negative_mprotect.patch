@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -153,7 +153,7 @@
+@@ -151,7 +151,7 @@
  
  static void must_set_permissions(struct page_range pages, const Elf64_Phdr *segment) {
      int protect_result = mprotect(pages.start, pages.length, permissions_of(segment));
@@ -9,4 +9,3 @@
          _exit(PROGRAM_NOT_PLACED);
      }
  }
-Only in ag11: program.h.orig

@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -171,7 +171,7 @@
+@@ -169,7 +169,7 @@
  }
  
  static void require_placeable(const Elf64_Phdr *segment) {

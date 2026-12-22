@@ -8,4 +8,4 @@
 +    must_read(program->file, (void *)segment->p_vaddr, segment->p_memsz, segment->p_offset);
  }
  
- static bool holds_instructions(const Elf64_Phdr *segment) { return segment->p_flags & PF_X; }
+ static bool is_readable(const Elf64_Phdr *segment) { return segment->p_flags & PF_R; }
