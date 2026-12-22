@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -103,7 +103,7 @@
+@@ -97,7 +97,7 @@
          .entry_address = header.e_entry,
          .segment_count = header.e_phnum,
      };

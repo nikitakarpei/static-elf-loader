@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include "initial_stack.h"
+#include "placement.h"
 #include "processor.h"
 #include "program.h"
 

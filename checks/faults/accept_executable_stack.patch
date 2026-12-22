@@ -1,6 +1,6 @@
 --- program.h
 +++ program.h
-@@ -72,7 +72,7 @@
+@@ -66,7 +66,7 @@
          if (names_dynamic_linker(segment)) {
              _exit(PROGRAM_REFUSED);
          }

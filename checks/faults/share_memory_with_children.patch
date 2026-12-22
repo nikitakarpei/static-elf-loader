@@ -1,6 +1,6 @@
---- program.h
-+++ program.h
-@@ -125,7 +125,7 @@
+--- placement.h
++++ placement.h
+@@ -36,7 +36,7 @@
  }
  
  static int exact_empty_mapping_flags(void) {

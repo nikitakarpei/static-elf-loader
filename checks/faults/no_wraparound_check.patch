@@ -1,6 +1,6 @@
---- program.h
-+++ program.h
-@@ -174,7 +174,7 @@
+--- placement.h
++++ placement.h
+@@ -85,7 +85,7 @@
      if (has_more_data_than_memory(segment)) {
          _exit(PROGRAM_REFUSED);
      }
